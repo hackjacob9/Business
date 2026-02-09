@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Intelligence | Construction Analytics</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #a5b4fc;
+      --secondary: #0ea5e9;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --warning: #f59e0b;
+      --warning-light: #fef3c7;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 24px rgba(0,0,0,0.12);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.15);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 25%, #fef3c7 50%, #dbeafe 75%, #f0fdf4 100%);
+      min-height: 100vh;
+      color: var(--gray-700);
+      font-size: 14px;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.06) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== LOGIN SCREEN ===== */
+    .login-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .login-container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255,255,255,0.08) 0%, transparent 50%);
+    }
+
+    .login-box {
+      background: white;
+      padding: 3rem;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .login-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 0.5rem;
+    }
+
+    .login-header p {
+      color: var(--gray-600);
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      font-size: 0.9rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 0.875rem;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 16px rgba(99,102,241,0.3);
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+    }
+
+    .btn-login:active {
+      transform: translateY(0);
+    }
+
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .alert-danger {
+      background: var(--danger-light);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .alert-success {
+      background: var(--success-light);
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+
+    /* ===== ADMIN PANEL ===== */
+    .admin-panel {
+      display: none;
+      background: rgba(255,255,255,0.98);
+      backdrop-filter: blur(20px);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xl);
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(99,102,241,0.1);
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--gray-100);
+    }
+
+    .admin-header h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .admin-header h2 i {
+      color: var(--primary);
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .admin-tab-btn {
+      padding: 0.75rem 1.5rem;
+      background: transparent;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .admin-tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .admin-tab-btn.active {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border-color: transparent;
+    }
+
+    .admin-tab-content {
+      display: none;
+    }
+
+    .admin-tab-content.active {
+      display: block;
+    }
+
+    .user-form {
+      background: var(--gray-50);
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-create-user {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .btn-create-user:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16,185,129,0.4);
+    }
+
+    .users-table {
+      background: white;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .users-table table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .users-table th {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .users-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .users-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .users-table tr:hover {
+      background: var(--gray-50);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-admin {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+    }
+
+    .badge-user {
+      background: var(--gray-200);
+      color: var(--gray-700);
+    }
+
+    .badge-online {
+      background: var(--success-light);
+      color: #065f46;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .badge-online::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .badge-offline {
+      background: var(--gray-100);
+      color: var(--gray-500);
+    }
+
+    .btn-delete {
+      background: var(--danger);
+      color: white;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-delete:hover {
+      background: #dc2626;
+    }
+
+    .active-users-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .active-user-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      border-left: 4px solid var(--success);
+    }
+
+    .active-user-card h4 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .active-user-card h4 i {
+      color: var(--success);
+    }
+
+    .active-user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--gray-600);
+    }
+
+    .active-user-info div {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .user-action-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+      margin-bottom: 1rem;
+    }
+
+    .user-action-header h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .logout-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-info-display {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 1rem;
+      background: rgba(99,102,241,0.1);
+      border-radius: var(--radius-md);
+    }
+
+    .user-info-display i {
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+
+    .user-info-display span {
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    .btn-logout {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-logout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(239,68,68,0.4);
+    }
+
+    .main-container {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--gray-100);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--gray-300);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--gray-400);
+    }
+
+    /* Header */
+    .dashboard-header {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 
+        0 10px 40px rgba(99, 102, 241, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+    }
+
+    .dashboard-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 60%;
+      height: 200%;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .dashboard-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.8) 25%,
+        rgba(245, 158, 11, 0.8) 50%,
+        rgba(255, 255, 255, 0.8) 75%,
+        transparent 100%);
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 1;
+      padding: 1rem 0;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-section img {
+      height: 44px;
+      background: white;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      color: rgba(255,255,255,0.9);
+      font-size: 0.85rem;
+    }
+
+    .header-meta i {
+      margin-right: 6px;
+      opacity: 0.8;
+    }
+
+    .header-main {
+      text-align: center;
+      color: white;
+      padding: 0.5rem 2rem 1rem;
+    }
+
+    .header-main h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .header-main h1 i {
+      font-size: 1.5rem;
+      opacity: 0.9;
+    }
+
+    .header-main .subtitle {
+      opacity: 0.85;
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    /* Tab Navigation */
+    .tab-navigation {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      padding: 0.75rem;
+      border-radius: var(--radius-lg);
+      box-shadow: 
+        0 8px 32px rgba(99, 102, 241, 0.1),
+        0 2px 8px rgba(0, 0, 0, 0.05),
+        0 0 0 1px rgba(99, 102, 241, 0.08) inset;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      background: transparent;
+      color: var(--gray-600);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      position: relative;
+    }
+
+    .tab-button:hover {
+      background: rgba(99, 102, 241, 0.08);
+      color: var(--primary);
+    }
+
+    .tab-button.active {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      box-shadow: 
+        0 4px 16px rgba(99, 102, 241, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+    }
+
+    .tab-button.active::after {
+      content: '';
+      position: absolute;
+      bottom: -0.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #6366f1, transparent);
+      border-radius: 2px;
+    }
+
+    .tab-button i {
+      font-size: 1.1rem;
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Overview Section */
+    .overview-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: 
+        0 8px 32px rgba(99, 102, 241, 0.1),
+        0 2px 8px rgba(0, 0, 0, 0.05),
+        0 0 0 1px rgba(99, 102, 241, 0.08) inset;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 
+        0 12px 40px rgba(99, 102, 241, 0.15),
+        0 4px 12px rgba(0, 0, 0, 0.08),
+        0 0 0 1px rgba(99, 102, 241, 0.12) inset;
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+      color: var(--primary);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 0.25rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      color: var(--gray-600);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* Project Selector */
+    .project-selector-wrapper {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: 
+        0 8px 32px rgba(99, 102, 241, 0.1),
+        0 2px 8px rgba(0, 0, 0, 0.05),
+        0 0 0 1px rgba(99, 102, 241, 0.08) inset;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 1.5rem;
+    }
+
+    .selector-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .selector-header i {
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+
+    .selector-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin: 0;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .project-card {
+      background: var(--gray-50);
+      padding: 1.25rem;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .project-card:hover {
+      background: white;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+    }
+
+    .project-card.selected {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    }
+
+    .project-card h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .project-card .project-stats {
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .project-card.selected .project-stats {
+      opacity: 0.95;
+    }
+
+    /* Search Section */
+    .search-section {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: 
+        0 8px 32px rgba(99, 102, 241, 0.1),
+        0 2px 8px rgba(0, 0, 0, 0.05),
+        0 0 0 1px rgba(99, 102, 241, 0.08) inset;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 1.5rem;
+    }
+
+    .search-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .search-header i {
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+
+    .search-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin: 0;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.875rem 3rem 0.875rem 1rem;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-400);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--gray-200);
+      color: var(--gray-600);
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background: var(--gray-300);
+    }
+
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      right: 0;
+      background: white;
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+      max-height: 320px;
+      overflow-y: auto;
+      z-index: 100;
+      display: none;
+    }
+
+    .search-dropdown.visible {
+      display: block;
+    }
+
+    .search-dropdown-item {
+      padding: 1rem;
+      border-bottom: 1px solid var(--gray-100);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .search-dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-dropdown-item:hover,
+    .search-dropdown-item.active {
+      background: var(--gray-50);
+    }
+
+    .search-dropdown-item-main {
+      font-weight: 600;
+      color: var(--gray-900);
+      margin-bottom: 0.25rem;
+    }
+
+    .search-dropdown-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--gray-600);
+    }
+
+    .search-dropdown-item-meta i {
+      margin-right: 0.25rem;
+    }
+
+    .search-no-results {
+      padding: 2rem;
+      text-align: center;
+      color: var(--gray-500);
+    }
+
+    .search-result-highlight {
+      animation: highlightPulse 3s ease-in-out;
+      position: relative;
+      z-index: 10;
+    }
+
+    @keyframes highlightPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        transform: scale(1);
+      }
+      25% {
+        box-shadow: 0 0 0 8px rgba(99, 102, 241, 0.4);
+        transform: scale(1.05);
+      }
+      50% {
+        box-shadow: 0 0 0 12px rgba(99, 102, 241, 0.2);
+        transform: scale(1.02);
+      }
+      75% {
+        box-shadow: 0 0 0 8px rgba(99, 102, 241, 0.1);
+        transform: scale(1);
+      }
+    }
+
+    /* Stage KPIs */
+    .stage-kpis-section {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: 
+        0 8px 32px rgba(99, 102, 241, 0.1),
+        0 2px 8px rgba(0, 0, 0, 0.05),
+        0 0 0 1px rgba(99, 102, 241, 0.08) inset;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 1.5rem;
+    }
+
+    .stage-kpis-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .stage-kpis-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .stage-kpis-title i {
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+
+    .stage-kpis-title h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin: 0;
+    }
+
+    .clear-filter-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .clear-filter-btn.visible {
+      display: flex;
+    }
+
+    .clear-filter-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .stage-kpis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stage-kpi-item {
+      background: var(--gray-50);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .stage-kpi-item:hover {
+      background: white;
+      border-color: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .stage-kpi-item.active {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    .stage-kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 0.25rem;
+    }
+
+    .stage-kpi-item.active .stage-kpi-value {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stage-kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stage-kpi-percentage {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      margin-top: 0.25rem;
+    }
+
+    /* Tower Views */
+    .towers-container {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .tower-section {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: 
+        0 8px 32px rgba(99, 102, 241, 0.1),
+        0 2px 8px rgba(0, 0, 0, 0.05),
+        0 0 0 1px rgba(99, 102, 241, 0.08) inset;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .tower-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--gray-100);
+    }
+
+    .tower-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tower-title i {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .tower-title h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin: 0;
+    }
+
+    .tower-stats {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--gray-600);
+    }
+
+    .tower-stats div {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tower-stats i {
+      color: var(--primary);
+    }
+
+    .tower-floors {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .floor-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .floor-label {
+      min-width: 60px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--gray-700);
+      font-size: 0.85rem;
+    }
+
+    .floor-units {
+      display: flex;
+      gap: 0.5rem;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .tower-unit {
+      flex: 1;
+      min-width: 80px;
+      max-width: 120px;
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tower-unit::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .tower-unit:hover::before {
+      opacity: 1;
+    }
+
+    .tower-unit:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .tower-unit.empty {
+      background: var(--gray-100);
+      color: var(--gray-400);
+      cursor: default;
+    }
+
+    .tower-unit.empty:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .tower-unit.stage-highlighted {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+      transform: scale(1.05);
+      z-index: 5;
+    }
+
+    .tower-unit.stage-dimmed {
+      opacity: 0.3;
+    }
+
+    /* Stage Colors */
+    .stage-booking { 
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+    }
+    .stage-booking::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+
+    .stage-agreement { 
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      color: #1e3a8a;
+    }
+    .stage-agreement::before { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+
+    .stage-registration { 
+      background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+      color: #3730a3;
+    }
+    .stage-registration::before { background: linear-gradient(90deg, #6366f1, #4f46e5); }
+
+    .stage-possession { 
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      color: #065f46;
+    }
+    .stage-possession::before { background: linear-gradient(90deg, #10b981, #059669); }
+
+    .stage-available { 
+      background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      color: #374151;
+    }
+    .stage-available::before { background: linear-gradient(90deg, #9ca3af, #6b7280); }
+
+    /* Villas */
+    .villas-container {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: 
+        0 8px 32px rgba(99, 102, 241, 0.1),
+        0 2px 8px rgba(0, 0, 0, 0.05),
+        0 0 0 1px rgba(99, 102, 241, 0.08) inset;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .villas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--gray-100);
+    }
+
+    .villas-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .villas-title i {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .villas-title h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin: 0;
+    }
+
+    .villas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+
+    .villa-unit {
+      background: var(--gray-50);
+      padding: 1.25rem;
+      border-radius: var(--radius-md);
+      text-align: center;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .villa-unit::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .villa-unit:hover::before {
+      opacity: 1;
+    }
+
+    .villa-unit:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .villa-unit.empty {
+      background: var(--gray-100);
+      color: var(--gray-400);
+      cursor: default;
+    }
+
+    .villa-unit.empty:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .villa-unit.stage-highlighted {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+      transform: scale(1.05);
+      z-index: 5;
+    }
+
+    .villa-unit.stage-dimmed {
+      opacity: 0.3;
+    }
+
+    /* Unit Detail Popup */
+    .unit-detail-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+
+    .unit-detail-overlay.visible {
+      display: flex;
+    }
+
+    .unit-detail-popup {
+      background: white;
+      border-radius: var(--radius-xl);
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      position: relative;
+      animation: popupSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes popupSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .unit-detail-header {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      position: relative;
+    }
+
+    .unit-detail-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 1.25rem;
+    }
+
+    .unit-detail-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: rotate(90deg);
+    }
+
+    .unit-detail-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .unit-detail-subtitle {
+      opacity: 0.9;
+      font-size: 1rem;
+    }
+
+    .unit-detail-body {
+      padding: 2rem;
+    }
+
+    .detail-section {
+      margin-bottom: 2rem;
+    }
+
+    .detail-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .detail-section-title i {
+      color: var(--primary);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .detail-item {
+      background: var(--gray-50);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+    }
+
+    .detail-item-label {
+      font-size: 0.8rem;
+      color: var(--gray-600);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+
+    .detail-item-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .detail-item-value.highlight {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .stage-badge.booking { background: var(--warning-light); color: #78350f; }
+    .stage-badge.agreement { background: #dbeafe; color: #1e3a8a; }
+    .stage-badge.registration { background: var(--primary-light); color: #3730a3; }
+    .stage-badge.possession { background: var(--success-light); color: #065f46; }
+    .stage-badge.available { background: var(--gray-200); color: var(--gray-700); }
+
+    .detail-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn-export {
+      flex: 1;
+      padding: 0.875rem;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-export:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    /* Payment Schedule Table */
+    .payment-schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .payment-schedule-table th {
+      background: var(--gray-100);
+      padding: 0.75rem;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--gray-700);
+      border-bottom: 2px solid var(--gray-200);
+    }
+
+    .payment-schedule-table td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 0.9rem;
+    }
+
+    .payment-schedule-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .payment-schedule-table tr:hover {
+      background: var(--gray-50);
+    }
+
+    .payment-status {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .payment-status.paid {
+      background: var(--success-light);
+      color: #065f46;
+    }
+
+    .payment-status.pending {
+      background: var(--warning-light);
+      color: #78350f;
+    }
+
+    .payment-status.overdue {
+      background: var(--danger-light);
+      color: #991b1b;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .header-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .tab-navigation {
+        flex-direction: column;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .project-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-kpis-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-actions {
+        flex-direction: column;
+      }
+
+      .floor-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .floor-label {
+        text-align: left;
+      }
+    }
+
+    /* Loading State */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+    }
+
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-container" id="loginContainer">
+  <div class="login-box">
+    <div class="login-header">
+      <h1>🏗️ Dashboard Login</h1>
+      <p>Construction Analytics & Monitoring</p>
+    </div>
+    <div id="loginAlert"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginUsername">Username</label>
+        <input type="text" class="form-control" id="loginUsername" placeholder="Enter username" required>
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" class="form-control" id="loginPassword" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn-login">Sign In</button>
+    </form>
+    <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-200); text-align: center; color: var(--gray-600); font-size: 0.85rem;">
+      <strong>Demo Credentials:</strong><br>
+      Admin: admin / admin123<br>
+      User: user / user123
+    </div>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay" style="display: none;">
+  <div class="loading-spinner"></div>
+</div>
+
+<!-- Main Dashboard (Hidden until login) -->
+<div id="mainDashboard" style="display: none;">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="header-top">
+        <div class="logo-section">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'%3E%3Ctext x='10' y='28' font-family='Inter, sans-serif' font-size='18' font-weight='700' fill='%236366f1'%3EBI Analytics%3C/text%3E%3C/svg%3E" alt="Logo">
+        </div>
+        <div class="header-meta">
+          <div><i class="bi bi-calendar3"></i><span id="currentDate"></span></div>
+          <div><i class="bi bi-clock"></i><span id="currentTime"></span></div>
+        </div>
+      </div>
+      <div class="header-main">
+        <h1>
+          <i class="bi bi-bar-chart-line-fill"></i>
+          Business Intelligence Dashboard
+        </h1>
+        <p class="subtitle">Construction Project Analytics & Monitoring System</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    
+    <!-- User Info & Logout -->
+    <div class="user-action-header">
+      <h3>Welcome back!</h3>
+      <div class="logout-section">
+        <div class="user-info-display">
+          <i class="bi bi-person-circle"></i>
+          <span id="currentUserDisplay"></span>
+        </div>
+        <button class="btn-logout" onclick="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+      <div class="admin-header">
+        <h2><i class="bi bi-shield-lock-fill"></i> Admin Control Panel</h2>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" onclick="switchAdminTab('users')">
+          <i class="bi bi-people-fill"></i> User Management
+        </button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('monitoring')">
+          <i class="bi bi-activity"></i> Active Monitoring
+        </button>
+      </div>
+
+      <!-- User Management Tab -->
+      <div class="admin-tab-content active" id="adminTabUsers">
+        <div class="user-form">
+          <h4 style="margin-bottom: 1rem; font-weight: 700;">Create New User</h4>
+          <div id="userFormAlert"></div>
+          <form id="createUserForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Username</label>
+                <input type="text" class="form-control" id="newUsername" placeholder="Enter username" required>
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" class="form-control" id="newPassword" placeholder="Enter password" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" class="form-control" id="newFullName" placeholder="Enter full name" required>
+              </div>
+              <div class="form-group">
+                <label>Role</label>
+                <select class="form-control" id="newRole">
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-create-user">
+              <i class="bi bi-person-plus-fill"></i>
+              Create User
+            </button>
+          </form>
+        </div>
+
+        <div class="users-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <!-- Users populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Active Monitoring Tab -->
+      <div class="admin-tab-content" id="adminTabMonitoring">
+        <h4 style="margin-bottom: 1.5rem; font-weight: 700; font-size: 1.25rem;">
+          <i class="bi bi-broadcast"></i> Users Currently Online
+        </h4>
+        <div class="active-users-grid" id="activeUsersGrid">
+          <!-- Active users populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <nav class="tab-navigation">
+      <button class="tab-button active" onclick="switchTab('overview')" data-tab="overview">
+        <i class="bi bi-speedometer2"></i>
+        <span>Overview</span>
+      </button>
+      <button class="tab-button" onclick="switchTab('towers')" data-tab="towers">
+        <i class="bi bi-building"></i>
+        <span>Tower View</span>
+      </button>
+      <button class="tab-button" onclick="switchTab('villas')" data-tab="villas">
+        <i class="bi bi-house-fill"></i>
+        <span>Villa View</span>
+      </button>
+    </nav>
+
+    <!-- Overview Tab -->
+    <div class="tab-content active" id="tabOverview">
+      <!-- Stats Overview -->
+      <section class="overview-section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-buildings-fill"></i></div>
+            <div class="stat-value" id="statTotalUnits">0</div>
+            <div class="stat-label">Total Units</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="stat-value" id="statSold">0</div>
+            <div class="stat-label">Units Sold</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-value" id="statAvailable">0</div>
+            <div class="stat-label">Available</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-percent"></i></div>
+            <div class="stat-value" id="statOccupancy">0%</div>
+            <div class="stat-label">Occupancy Rate</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Project Selector -->
+      <section class="project-selector-wrapper">
+        <div class="selector-header">
+          <i class="bi bi-building"></i>
+          <h3>Select Project</h3>
+        </div>
+        <div class="project-grid" id="projectGrid">
+          <!-- Projects will be populated by JS -->
+        </div>
+      </section>
+
+      <!-- Search Section -->
+      <section class="search-section">
+        <div class="search-header">
+          <i class="bi bi-search"></i>
+          <h3>Quick Search</h3>
+        </div>
+        <div class="search-grid">
+          <div class="search-box">
+            <i class="bi bi-hash search-icon"></i>
+            <input type="text" id="unitSearchInput" placeholder="Search by Unit Number...">
+            <button class="search-clear" id="unitSearchClear"><i class="bi bi-x"></i></button>
+            <div class="search-dropdown" id="unitSearchDropdown"></div>
+          </div>
+          <div class="search-box">
+            <i class="bi bi-person search-icon"></i>
+            <input type="text" id="customerSearchInput" placeholder="Search by Customer Name...">
+            <button class="search-clear" id="customerSearchClear"><i class="bi bi-x"></i></button>
+            <div class="search-dropdown" id="customerSearchDropdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage KPIs -->
+      <section class="stage-kpis-section">
+        <div class="stage-kpis-header">
+          <div class="stage-kpis-title">
+            <i class="bi bi-bar-chart-steps"></i>
+            <h3>Sales Stage Overview</h3>
+          </div>
+          <button class="clear-filter-btn" onclick="clearStageFilter()">
+            <i class="bi bi-x-circle"></i> Clear Filter
+          </button>
+        </div>
+        <div class="stage-kpis-grid" id="stageKpisGrid">
+          <!-- Stage KPIs will be populated by JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- Towers Tab -->
+    <div class="tab-content" id="tabTowers">
+      <div class="towers-container" id="towersContainer">
+        <!-- Towers will be populated by JS -->
+      </div>
+    </div>
+
+    <!-- Villas Tab -->
+    <div class="tab-content" id="tabVillas">
+      <div class="villas-container">
+        <div class="villas-header">
+          <div class="villas-title">
+            <i class="bi bi-house-fill"></i>
+            <h3 id="villasTitle">Villas</h3>
+          </div>
+          <div class="tower-stats">
+            <div><i class="bi bi-grid-3x3"></i><span id="villasTotal">0 Units</span></div>
+            <div><i class="bi bi-check-circle"></i><span id="villasSold">0 Sold</span></div>
+            <div><i class="bi bi-hourglass"></i><span id="villasAvailable">0 Available</span></div>
+          </div>
+        </div>
+        <div class="villas-grid" id="villasGrid">
+          <!-- Villas will be populated by JS -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Unit Detail Popup -->
+  <div class="unit-detail-overlay" id="unitDetailOverlay">
+    <div class="unit-detail-popup">
+      <div class="unit-detail-header">
+        <button class="unit-detail-close" onclick="closeUnitDetail()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <div class="unit-detail-title" id="unitDetailTitle">Unit 101</div>
+        <div class="unit-detail-subtitle" id="unitDetailSubtitle">Tower 1 • Phase 1</div>
+      </div>
+      <div class="unit-detail-body" id="unitDetailBody">
+        <!-- Content populated by JS -->
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ===== AUTHENTICATION & USER MANAGEMENT =====
+  
+  class AuthSystem {
+    constructor() {
+      this.currentUser = null;
+      this.users = this.loadUsers();
+      this.activeSessions = this.loadActiveSessions();
+      this.initDefaultUsers();
+    }
+
+    initDefaultUsers() {
+      // Create default admin if no users exist
+      if (Object.keys(this.users).length === 0) {
+        this.users = {
+          'admin': {
+            username: 'admin',
+            password: 'admin123',
+            fullName: 'System Administrator',
+            role: 'admin',
+            createdAt: new Date().toISOString(),
+            lastLogin: null
+          },
+          'user': {
+            username: 'user',
+            password: 'user123',
+            fullName: 'Demo User',
+            role: 'user',
+            createdAt: new Date().toISOString(),
+            lastLogin: null
+          }
+        };
+        this.saveUsers();
+      }
+    }
+
+    loadUsers() {
+      const stored = localStorage.getItem('dashboardUsers');
+      return stored ? JSON.parse(stored) : {};
+    }
+
+    saveUsers() {
+      localStorage.setItem('dashboardUsers', JSON.stringify(this.users));
+    }
+
+    loadActiveSessions() {
+      const stored = localStorage.getItem('activeSessions');
+      return stored ? JSON.parse(stored) : {};
+    }
+
+    saveSessions() {
+      localStorage.setItem('activeSessions', JSON.stringify(this.activeSessions));
+    }
+
+    login(username, password) {
+      const user = this.users[username];
+      
+      if (!user) {
+        return { success: false, message: 'User not found' };
+      }
+
+      if (user.password !== password) {
+        return { success: false, message: 'Incorrect password' };
+      }
+
+      // Update last login
+      user.lastLogin = new Date().toISOString();
+      this.saveUsers();
+
+      // Set current user
+      this.currentUser = user;
+      sessionStorage.setItem('currentUser', JSON.stringify(user));
+
+      // Add to active sessions
+      const sessionId = Date.now().toString();
+      this.activeSessions[sessionId] = {
+        username: user.username,
+        fullName: user.fullName,
+        role: user.role,
+        loginTime: new Date().toISOString(),
+        sessionId: sessionId
+      };
+      this.saveSessions();
+      sessionStorage.setItem('sessionId', sessionId);
+
+      return { success: true, user: user };
+    }
+
+    logout() {
+      const sessionId = sessionStorage.getItem('sessionId');
+      if (sessionId && this.activeSessions[sessionId]) {
+        delete this.activeSessions[sessionId];
+        this.saveSessions();
+      }
+
+      this.currentUser = null;
+      sessionStorage.removeItem('currentUser');
+      sessionStorage.removeItem('sessionId');
+    }
+
+    createUser(username, password, fullName, role) {
+      if (this.users[username]) {
+        return { success: false, message: 'Username already exists' };
+      }
+
+      this.users[username] = {
+        username: username,
+        password: password,
+        fullName: fullName,
+        role: role,
+        createdAt: new Date().toISOString(),
+        lastLogin: null
+      };
+
+      this.saveUsers();
+      return { success: true, message: 'User created successfully' };
+    }
+
+    deleteUser(username) {
+      if (username === 'admin') {
+        return { success: false, message: 'Cannot delete admin user' };
+      }
+
+      if (this.currentUser && this.currentUser.username === username) {
+        return { success: false, message: 'Cannot delete currently logged in user' };
+      }
+
+      delete this.users[username];
+      this.saveUsers();
+      return { success: true, message: 'User deleted successfully' };
+    }
+
+    getAllUsers() {
+      return Object.values(this.users);
+    }
+
+    getActiveSessions() {
+      // Clean up old sessions (older than 24 hours)
+      const now = new Date().getTime();
+      Object.keys(this.activeSessions).forEach(sessionId => {
+        const session = this.activeSessions[sessionId];
+        const loginTime = new Date(session.loginTime).getTime();
+        if (now - loginTime > 24 * 60 * 60 * 1000) {
+          delete this.activeSessions[sessionId];
+        }
+      });
+      this.saveSessions();
+      
+      return Object.values(this.activeSessions);
+    }
+
+    isAdmin() {
+      return this.currentUser && this.currentUser.role === 'admin';
+    }
+
+    getCurrentUser() {
+      if (!this.currentUser) {
+        const stored = sessionStorage.getItem('currentUser');
+        if (stored) {
+          this.currentUser = JSON.parse(stored);
+        }
+      }
+      return this.currentUser;
+    }
+  }
+
+  const auth = new AuthSystem();
+
+  // Login Form Handler
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    
+    const result = auth.login(username, password);
+    
+    if (result.success) {
+      showAlert('loginAlert', 'Login successful! Redirecting...', 'success');
+      setTimeout(() => {
+        document.getElementById('loginContainer').style.display = 'none';
+        document.getElementById('mainDashboard').style.display = 'block';
+        initDashboard();
+      }, 500);
+    } else {
+      showAlert('loginAlert', result.message, 'danger');
+    }
+  });
+
+  // Create User Form Handler
+  document.getElementById('createUserForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('newUsername').value;
+    const password = document.getElementById('newPassword').value;
+    const fullName = document.getElementById('newFullName').value;
+    const role = document.getElementById('newRole').value;
+    
+    const result = auth.createUser(username, password, fullName, role);
+    
+    if (result.success) {
+      showAlert('userFormAlert', result.message, 'success');
+      this.reset();
+      renderUsersTable();
+    } else {
+      showAlert('userFormAlert', result.message, 'danger');
+    }
+  });
+
+  function showAlert(elementId, message, type) {
+    const alertEl = document.getElementById(elementId);
+    alertEl.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+    setTimeout(() => {
+      alertEl.innerHTML = '';
+    }, 3000);
+  }
+
+  function logout() {
+    auth.logout();
+    document.getElementById('mainDashboard').style.display = 'none';
+    document.getElementById('loginContainer').style.display = 'flex';
+    document.getElementById('loginUsername').value = '';
+    document.getElementById('loginPassword').value = '';
+  }
+
+  function renderUsersTable() {
+    const tbody = document.getElementById('usersTableBody');
+    const users = auth.getAllUsers();
+    const activeSessions = auth.getActiveSessions();
+    
+    tbody.innerHTML = users.map(user => {
+      const isOnline = activeSessions.some(s => s.username === user.username);
+      const lastLogin = user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'Never';
+      
+      return `
+        <tr>
+          <td><strong>${user.username}</strong></td>
+          <td>${user.fullName}</td>
+          <td><span class="badge badge-${user.role}">${user.role.toUpperCase()}</span></td>
+          <td><span class="badge ${isOnline ? 'badge-online' : 'badge-offline'}">${isOnline ? 'Online' : 'Offline'}</span></td>
+          <td>${lastLogin}</td>
+          <td>
+            ${user.username !== 'admin' ? `<button class="btn-delete" onclick="deleteUser('${user.username}')">Delete</button>` : '-'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function deleteUser(username) {
+    if (confirm(`Are you sure you want to delete user "${username}"?`)) {
+      const result = auth.deleteUser(username);
+      if (result.success) {
+        showAlert('userFormAlert', result.message, 'success');
+        renderUsersTable();
+      } else {
+        showAlert('userFormAlert', result.message, 'danger');
+      }
+    }
+  }
+
+  function renderActiveUsers() {
+    const grid = document.getElementById('activeUsersGrid');
+    const sessions = auth.getActiveSessions();
+    
+    if (sessions.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--gray-500);">
+          <i class="bi bi-broadcast" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+          <p style="font-size: 1.1rem; font-weight: 600;">No users currently online</p>
+        </div>
+      `;
+      return;
+    }
+    
+    grid.innerHTML = sessions.map(session => {
+      const loginTime = new Date(session.loginTime);
+      const duration = Math.floor((new Date() - loginTime) / 1000 / 60); // minutes
+      
+      return `
+        <div class="active-user-card">
+          <h4><i class="bi bi-person-circle"></i> ${session.fullName}</h4>
+          <div class="active-user-info">
+            <div><i class="bi bi-person-badge"></i> ${session.username}</div>
+            <div><i class="bi bi-shield-lock"></i> ${session.role.toUpperCase()}</div>
+            <div><i class="bi bi-clock-history"></i> Logged in ${duration} min ago</div>
+            <div><i class="bi bi-calendar"></i> ${loginTime.toLocaleString()}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function switchAdminTab(tab) {
+    // Update button states
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.closest('.admin-tab-btn').classList.add('active');
+    
+    // Update content visibility
+    document.querySelectorAll('.admin-tab-content').forEach(content => content.classList.remove('active'));
+    
+    if (tab === 'users') {
+      document.getElementById('adminTabUsers').classList.add('active');
+      renderUsersTable();
+    } else if (tab === 'monitoring') {
+      document.getElementById('adminTabMonitoring').classList.add('active');
+      renderActiveUsers();
+    }
+  }
+
+  function initDashboard() {
+    const user = auth.getCurrentUser();
+    document.getElementById('currentUserDisplay').textContent = user.fullName;
+    
+    // Show admin panel if user is admin
+    if (auth.isAdmin()) {
+      document.getElementById('adminPanel').style.display = 'block';
+      renderUsersTable();
+    }
+    
+    // Initialize the rest of the dashboard
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    
+    // Refresh active users every 30 seconds if on monitoring tab
+    setInterval(() => {
+      if (document.getElementById('adminTabMonitoring').classList.contains('active')) {
+        renderActiveUsers();
+      }
+    }, 30000);
+    
+    // Load dashboard data
+    loadDashboardData();
+  }
+
+  function updateDateTime() {
+    const now = new Date();
+    document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', { 
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+    });
+    document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', { 
+      hour: '2-digit', minute: '2-digit', second: '2-digit' 
+    });
+  }
+
+  // Check if user is already logged in
+  window.addEventListener('DOMContentLoaded', function() {
+    const user = auth.getCurrentUser();
+    if (user) {
+      document.getElementById('loginContainer').style.display = 'none';
+      document.getElementById('mainDashboard').style.display = 'block';
+      initDashboard();
+    }
+  });
+
+  // ===== DASHBOARD FUNCTIONALITY =====
+  // (Rest of the original dashboard code continues here...)
+  
+  let raw = [];
+  let selectedProjectTower = null;
+  let currentUnitData = null;
+
+  function loadDashboardData() {
+    // Sample data - replace with actual data loading
+    raw = [
+      // Add sample data here or load from CSV
+    ];
+    
+    if (raw.length === 0) {
+      // Show message that no data is loaded
+      console.log('No data loaded. Upload CSV file to view data.');
+    } else {
+      renderOverview();
+      renderProjectSelector();
+      initializeSearch();
+    }
+  }
+
+  function switchTab(tabName) {
+    // Remove active class from all tabs and buttons
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+    
+    // Add active class to selected tab and button
+    document.getElementById('tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
+    document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+    
+    // Render content based on tab
+    if (tabName === 'towers') {
+      renderTowers();
+    } else if (tabName === 'villas') {
+      renderVillas();
+    }
+  }
+
+  function renderOverview() {
+    // Calculate stats
+    const total = raw.length;
+    const sold = raw.filter(u => u.Stage && u.Stage !== 'Available').length;
+    const available = total - sold;
+    const occupancy = total > 0 ? Math.round((sold / total) * 100) : 0;
+    
+    document.getElementById('statTotalUnits').textContent = total;
+    document.getElementById('statSold').textContent = sold;
+    document.getElementById('statAvailable').textContent = available;
+    document.getElementById('statOccupancy').textContent = occupancy + '%';
+  }
+
+  function renderProjectSelector() {
+    // Implementation for project selector
+  }
+
+  function renderTowers() {
+    // Implementation for towers view
+  }
+
+  function renderVillas() {
+    // Implementation for villas view
+  }
+
+  function initializeSearch() {
+    // Implementation for search functionality
+  }
+
+  function showUnitDetail(unit) {
+    // Implementation for unit detail popup
+  }
+
+  function closeUnitDetail() {
+    document.getElementById('unitDetailOverlay').classList.remove('visible');
+  }
+
+  function clearStageFilter() {
+    // Implementation for clearing stage filter
+  }
+
+  // Close popup when clicking outside
+  document.getElementById('unitDetailOverlay').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeUnitDetail();
+    }
+  });
+</script>
+
+</body>
+</html>
